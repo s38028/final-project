@@ -18,3 +18,7 @@ inspirowana dylematem Eutyfrona Platona.
 ## Status projektu
 
 W trakcie realizacji.
+
+## Strona projektu
+
+[GitHub Pages – Eutyfron](https://s38028.github.io/final-project/)
