@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Eutyfron.Tests/Eutyfron.Tests.csproj" />
+  <Project Path="Eutyfron/Eutyfron.csproj" />
+</Solution>
