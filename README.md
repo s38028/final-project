@@ -1,20 +1,20 @@
-# Eutyphro – Final Project
+# Eutyfron – projekt końcowy
 
 [![.NET CI](https://github.com/s38028/final-project/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/s38028/final-project/actions/workflows/ci.yml)
 
-Final project for PPRG and WPR.
+Projekt końcowy z przedmiotów PPRG i WPR.
 
-A turn-based console game written in C#,
-inspired by Plato's Euthyphro dilemma.
+Turowa gra konsolowa napisana w języku C#,
+inspirowana dylematem Eutyfrona Platona.
 
-## Technologies
+## Technologie
 
 - C# / .NET 10
-- Git and GitHub
+- Git i GitHub
 - GitHub Actions
 - GitHub Pages
 - xUnit
 
-## Project status
+## Status projektu
 
-Under development.
+W trakcie realizacji.
