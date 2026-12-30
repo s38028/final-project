@@ -210,4 +210,17 @@ public class GameLogicTests
         Assert.True(confirmed[changedTopicIndex]);
     }
 
+    [Fact]
+    public void ChangeTwoRandomVotes_ChangesVotesOfDifferentEditors()
+    {
+        bool[,] votes = new bool[4, 4];
+
+        var changedVotes = GameLogic.ChangeTwoRandomVotes(votes);
+
+        Assert.Equal(2, changedVotes.Length);
+        Assert.NotEqual(
+            changedVotes[0].editorIndex,
+            changedVotes[1].editorIndex);
+    }
+
 }

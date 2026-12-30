@@ -132,7 +132,7 @@ public static class GameLogic
         var firstPosition = GetRandomVotePosition(votes);
         var secondPosition = GetRandomVotePosition(votes);
 
-        while (firstPosition == secondPosition)
+        while (firstPosition.editorIndex == secondPosition.editorIndex)
         {
             secondPosition = GetRandomVotePosition(votes);
         }
