@@ -63,12 +63,12 @@ public static class GameLogic
     {
         for (int topicIndex = 0; topicIndex < votes.GetLength(1); topicIndex++)
         {
-            if (CanBePublished(votes, confirmed, topicIndex, publicationMode))
+            bool isPublished = CanBePublished(votes, confirmed, topicIndex, publicationMode);
+            bool isSafe = confirmed[topicIndex] || votes[LawyerIndex, topicIndex];
+
+            if (isPublished && !isSafe)
             {
-                if (!confirmed[topicIndex] && !votes[LawyerIndex, topicIndex])
-                {
-                    return false;
-                }
+                return false;
             }
         }
 
