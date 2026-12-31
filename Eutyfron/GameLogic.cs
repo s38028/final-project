@@ -122,7 +122,7 @@ public static class GameLogic
         );
     }
 
-    static void ToggleVote(bool[,] votes, int editorIndex, int topicIndex)
+    public static void ToggleVote(bool[,] votes, int editorIndex, int topicIndex)
     {
         votes[editorIndex, topicIndex] = !votes[editorIndex, topicIndex];
     }

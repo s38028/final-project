@@ -7,6 +7,10 @@ const int ActionPointsPerDay = 2;
 const int ChangeVoteCost = 1;
 const int ChangePublicationModeCost = 2;
 
+const int ChangeVoteAction = 1;
+const int ChangePublicationModeAction = 2;
+const int EndDayAction = 3;
+
 int reputation = InitialReputation;
 int publicationMode = UnanimousMode;
 
@@ -128,10 +132,11 @@ static int ReadIntInRange(string prompt, int min, int max)
 
 static void DisplayActionMenu(int actionPoints)
 {
-    Console.WriteLine($"\nDostępne punkty akcji: {actionPoints}");
-    Console.WriteLine($"[1] Zmień głos redaktora ({ChangeVoteCost} pkt)");
-    Console.WriteLine($"[2] Zmień politykę wydawniczą ({ChangePublicationModeCost} pkt)");
-    Console.WriteLine("[3] Zakończ dzień");
+    Console.WriteLine($"\nPunkty akcji: {actionPoints}");
+
+    Console.WriteLine($"[{ChangeVoteAction}] Zmień głos redaktora ({ChangeVoteCost} pkt)");
+    Console.WriteLine($"[{ChangePublicationModeAction}] Zmień politykę wydawniczą ({ChangePublicationModeCost} pkt)");
+    Console.WriteLine($"[{EndDayAction}] Zakończ dzień");
 }
 
 static void HandlePlayerActions(bool[,] votes, bool[] confirmed,
@@ -139,6 +144,8 @@ static void HandlePlayerActions(bool[,] votes, bool[] confirmed,
 {
     while (true)
     {
+        Console.WriteLine($"\nAktualna polityka: {GetPublicationModeName(publicationMode)}");
+
         DisplayPublicationTable(votes, confirmed, editors, topics, publicationMode);
 
         DisplayRulesStatus(
@@ -148,11 +155,21 @@ static void HandlePlayerActions(bool[,] votes, bool[] confirmed,
 
         DisplayActionMenu(actionPoints);
 
-        int choice = ReadIntInRange("Wybierz akcję: ", 1, 3);
+        int choice = ReadIntInRange("Wybierz akcję: ",
+    ChangeVoteAction, EndDayAction);
 
-        if (choice == 3)
+        switch (choice)
         {
-            return;
+            case ChangeVoteAction:
+                HandleVoteChange(votes, editors, topics, ref actionPoints);
+                break;
+
+            case ChangePublicationModeAction:
+                HandlePublicationModeChange(ref publicationMode, ref actionPoints);
+                break;
+
+            case EndDayAction:
+                return;
         }
     }
 }
@@ -208,4 +225,81 @@ static void DisplayRulesStatus(bool hasContent, bool isLegallySafe,
     Console.WriteLine($"Zasada Bezpieczeństwa Prawnego: {(isLegallySafe ? "[OK]" : "[BŁĄD]")}");
 
     Console.WriteLine($"Zasada Budżetu: {(isBudgetBalanced ? "[OK]" : "[BŁĄD]")}");
+}
+
+static void DisplayOptions(string[] options)
+{
+    for (int i = 0; i < options.Length; i++)
+    {
+        Console.WriteLine($"[{i + 1}] {options[i]}");
+    }
+}
+
+static void HandleVoteChange(bool[,] votes, string[] editors,
+    string[] topics, ref int actionPoints)
+{
+    if (actionPoints < ChangeVoteCost)
+    {
+        Console.WriteLine("Nie masz wystarczającej liczby punktów akcji.");
+        return;
+    }
+
+    DisplayOptions(editors);
+    int editorIndex = ReadIntInRange("Wybierz redaktora: ", 1, editors.Length) - 1;
+
+    DisplayOptions(topics);
+    int topicIndex = ReadIntInRange("Wybierz temat: ", 1, topics.Length) - 1;
+
+    ToggleVote(votes, editorIndex, topicIndex);
+
+    actionPoints -= ChangeVoteCost;
+
+    DisplayChangedVote(votes, editors, topics, editorIndex, topicIndex);
+}
+
+static void HandlePublicationModeChange(
+    ref int publicationMode, ref int actionPoints)
+{
+    if (actionPoints < ChangePublicationModeCost)
+    {
+        Console.WriteLine("Nie masz wystarczającej liczby punktów akcji.");
+        return;
+    }
+
+    for (int mode = UnanimousMode; mode <= ConfirmedMode; mode++)
+    {
+        Console.WriteLine($"[{mode}] {GetPublicationModeName(mode)}");
+    }
+
+    int selectedMode = ReadIntInRange("Wybierz politykę: ",
+        UnanimousMode, ConfirmedMode);
+
+    if (selectedMode == publicationMode)
+    {
+        Console.WriteLine("Ta polityka jest już aktywna.");
+        return;
+    }
+
+    publicationMode = selectedMode;
+    actionPoints -= ChangePublicationModeCost;
+
+    Console.WriteLine($"Nowa polityka: {GetPublicationModeName(publicationMode)}");
+}
+
+static string GetPublicationModeName(int publicationMode)
+{
+    switch (publicationMode)
+    {
+        case UnanimousMode:
+            return "Jednomyślność";
+
+        case MajorityMode:
+            return "Większość";
+
+        case ConfirmedMode:
+            return "Potwierdzone informacje";
+
+        default:
+            return "Nieznana polityka";
+    }
 }
