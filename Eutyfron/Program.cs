@@ -49,7 +49,11 @@ for (int day = 1; day <= TotalDays && reputation > 0; day++)
 
     HandlePlayerActions(votes, confirmed, editors, topics,
     ref publicationMode, actionPoints);
+
+    ResolveDay(votes, confirmed, publicationMode, ref reputation);
 }
+DisplayGameEnding(reputation, publicationMode);
+
 
 static void DisplayChangedVote(bool[,] votes, string[] editors,
     string[] topics, int editorIndex, int topicIndex)
@@ -301,5 +305,61 @@ static string GetPublicationModeName(int publicationMode)
 
         default:
             return "Nieznana polityka";
+    }
+}
+
+static void ResolveDay(bool[,] votes, bool[] confirmed,
+    int publicationMode, ref int reputation)
+{
+    bool hasContent = HasContentToPublish(votes, confirmed, publicationMode);
+    bool isLegallySafe = IsLegallySafe(votes, confirmed, publicationMode);
+    bool isBudgetBalanced = IsBudgetBalanced(votes, confirmed, publicationMode);
+
+    int reputationLoss = GetReputationLoss(
+        hasContent, isLegallySafe, isBudgetBalanced);
+
+    reputation -= reputationLoss;
+
+    DisplayDayResolution(hasContent, isLegallySafe,
+        isBudgetBalanced, reputationLoss, reputation);
+}
+
+static void DisplayDayResolution(bool hasContent, bool isLegallySafe,
+    bool isBudgetBalanced, int reputationLoss, int reputation)
+{
+    Console.WriteLine("\n=== ROZLICZENIE DNIA ===");
+
+    DisplayRulesStatus(hasContent, isLegallySafe, isBudgetBalanced);
+
+    Console.WriteLine($"Utrata reputacji: {reputationLoss}");
+    Console.WriteLine($"Aktualna reputacja: {reputation}");
+}
+
+static void DisplayGameEnding(int reputation, int publicationMode)
+{
+    Console.WriteLine("\n=== KONIEC GRY ===");
+
+    if (reputation == 0)
+    {
+        Console.WriteLine("Porażka! Gazeta straciła reputację i została zamknięta.");
+        return;
+    }
+
+    Console.WriteLine("Zwycięstwo!");
+    Console.WriteLine($"Końcowa reputacja: {reputation}");
+
+    switch (publicationMode)
+    {
+        case UnanimousMode:
+            Console.WriteLine("Kurier Prawdy stał się gazetą opartą na zgodzie całej redakcji.");
+            break;
+
+        case MajorityMode:
+            Console.WriteLine("Kurier Prawdy stał się gazetą demokratyczną, szanującą głos większości.");
+            break;
+
+        case ConfirmedMode:
+            Console.WriteLine("Kurier Prawdy zasłynął z publikowania wyłącznie potwierdzonych informacji.");
+            break;
     }
 }
