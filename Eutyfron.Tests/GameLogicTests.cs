@@ -222,5 +222,23 @@ public class GameLogicTests
             changedVotes[0].editorIndex,
             changedVotes[1].editorIndex);
     }
+    [Theory]
+    [InlineData(true, true, true, 0)]
+    [InlineData(true, true, false, 1)]
+    [InlineData(true, false, true, 1)]
+    [InlineData(false, true, true, 1)]
+    [InlineData(true, false, false, 1)]
+    [InlineData(false, true, false, 1)]
+    [InlineData(false, false, true, 1)]
+    [InlineData(false, false, false, 1)]
+    public void GetReputationLoss_ReturnsCorrectPenalty(
+        bool hasContent, bool isLegallySafe,
+        bool isBudgetBalanced, int expected)
+    {
+        int result = GameLogic.GetReputationLoss(
+            hasContent, isLegallySafe, isBudgetBalanced);
+
+        Assert.Equal(expected, result);
+    }
 
 }

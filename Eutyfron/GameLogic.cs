@@ -11,6 +11,7 @@ public static class GameLogic
     const int PublisherIndex = 1;
     const int LawyerIndex = 2;
     const int EventTypeCount = 3;
+    const int BrokenRulesReputationCost = 1;
 
 
     public static int CountVotes(bool[,] votes, int topicIndex)
@@ -122,7 +123,7 @@ public static class GameLogic
         );
     }
 
-    static void ToggleVote(bool[,] votes, int editorIndex, int topicIndex)
+    public static void ToggleVote(bool[,] votes, int editorIndex, int topicIndex)
     {
         votes[editorIndex, topicIndex] = !votes[editorIndex, topicIndex];
     }
@@ -178,5 +179,16 @@ public static class GameLogic
             default:
                 throw new InvalidOperationException("Unknown event type.");
         }
+    }
+
+    public static int GetReputationLoss(
+    bool hasContent, bool isLegallySafe, bool isBudgetBalanced)
+    {
+        if (!hasContent || !isLegallySafe || !isBudgetBalanced)
+        {
+            return BrokenRulesReputationCost;
+        }
+
+        return 0;
     }
 }
